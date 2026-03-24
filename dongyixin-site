@@ -1,0 +1,154 @@
+const PASSWORD="1314";
+
+function unlock(){
+  if(document.getElementById('password').value===PASSWORD){
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('app').classList.remove('hidden');
+    loadAll();
+  }
+}
+
+function getBeijingDate(){
+  const now=new Date();
+  const str=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const [y,m,d]=str.split('/');
+  return new Date(y,m-1,d);
+}
+
+function updateDays(){
+  const start=localStorage.getItem('startDate');
+  if(!start)return;
+  const s=new Date(start);
+  const now=getBeijingDate();
+  const diff=Math.floor((now-s)/86400000)+1;
+  document.getElementById('days').innerText=`我们已经在一起 ${diff} 天 ❤️`;
+}
+
+function saveDate(){
+  localStorage.setItem('startDate',document.getElementById('startDate').value);
+  updateDays();
+}
+
+function addNote(){
+  const text=document.getElementById('note').value;
+  const list=JSON.parse(localStorage.getItem('notes')||'[]');
+  list.push({text,date:new Date().toLocaleString()});
+  localStorage.setItem('notes',JSON.stringify(list));
+  renderNotes();
+}
+
+function renderNotes(){
+  const list=JSON.parse(localStorage.getItem('notes')||'[]');
+  const box=document.getElementById('notes');
+  box.innerHTML='';
+  list.forEach(n=>{
+    box.innerHTML+=`<div>${n.date}<br>${n.text}</div><hr>`;
+  });
+}
+
+function addWish(){
+  const val=document.getElementById('wishInput').value;
+  const list=JSON.parse(localStorage.getItem('wishes')||'[]');
+  list.push(val);
+  localStorage.setItem('wishes',JSON.stringify(list));
+  renderWish();
+}
+
+function renderWish(){
+  const list=JSON.parse(localStorage.getItem('wishes')||'[]');
+  const ul=document.getElementById('wishList');
+  ul.innerHTML='';
+  list.forEach(w=>ul.innerHTML+=`<li>${w}</li>`);
+}
+
+function addMsg(){
+  const val=document.getElementById('msgInput').value;
+  const list=JSON.parse(localStorage.getItem('msgs')||'[]');
+  list.push(val);
+  localStorage.setItem('msgs',JSON.stringify(list));
+  renderMsg();
+}
+
+function renderMsg(){
+  const list=JSON.parse(localStorage.getItem('msgs')||'[]');
+  const ul=document.getElementById('msgList');
+  ul.innerHTML='';
+  list.forEach(m=>ul.innerHTML+=`<li>${m}</li>`);
+}
+
+function checkQuiz(){
+  const a=document.getElementById('q1a').value;
+  const b=document.getElementById('q1b').value;
+  document.getElementById('quizResult').innerText=(a===b)?"默契100% 💕":"再了解一下对方吧~";
+}
+
+function loadAll(){
+  updateDays();
+  renderNotes();
+  renderWish();
+  renderMsg();
+}
+
+body{font-family:sans-serif;background:linear-gradient(#ffd6e7,#fff);text-align:center;color:#d63384}
+.hidden{display:none}
+.lock{position:fixed;top:0;left:0;width:100%;height:100%;background:#ffb6c1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+textarea{width:80%;height:80px}
+.animals{font-size:40px;margin-top:20px}
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>东一心</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="lockScreen" class="lock">
+  <h1>💖 东一心 💖</h1>
+  <p>请输入进入密码</p>
+  <input type="password" id="password" placeholder="密码">
+  <button onclick="unlock()">进入</button>
+</div>
+
+<div id="app" class="hidden">
+  <audio controls loop>
+    <source src="assets/bgm.wav" type="audio/wav">
+  </audio>
+
+  <h1>东一 ❤️ 一心</h1>
+  <p id="days"></p>
+
+  <h2>📅 设置在一起日期</h2>
+  <input type="date" id="startDate">
+  <button onclick="saveDate()">保存</button>
+
+  <h2>📝 恋爱日常</h2>
+  <textarea id="note"></textarea>
+  <input type="file" id="media" multiple>
+  <button onclick="addNote()">记录</button>
+  <div id="notes"></div>
+
+  <h2>🎯 愿望清单</h2>
+  <input id="wishInput">
+  <button onclick="addWish()">添加</button>
+  <ul id="wishList"></ul>
+
+  <h2>💌 留言板</h2>
+  <input id="msgInput">
+  <button onclick="addMsg()">留言</button>
+  <ul id="msgList"></ul>
+
+  <h2>🎮 默契问答</h2>
+  <p>你们最喜欢的约会方式？</p>
+  <select id="q1a"><option>看电影</option><option>吃饭</option><option>旅行</option></select>
+  <select id="q1b"><option>看电影</option><option>吃饭</option><option>旅行</option></select>
+  <button onclick="checkQuiz()">看看默契度</button>
+  <p id="quizResult"></p>
+
+  <div class="animals">🐶 🐱 🦭</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
